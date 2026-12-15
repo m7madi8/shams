@@ -27,7 +27,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');(function(){if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -264,7 +264,7 @@ section[id]{scroll-margin-top:8px}
 .moments-carousel .rw figcaption{margin:0;font-size:clamp(1rem,1.75vw,1.05rem);font-weight:700;color:var(--ink);text-align:start;line-height:1.62;padding-inline:.25rem .5rem;border-block-end:2px solid color-mix(in srgb,var(--rust) 50%,transparent);text-wrap:balance}
 .moments-carousel .rw figcaption::before{content:"";display:inline-block;width:14px;height:2px;margin-inline-end:7px;background:var(--olive);vertical-align:middle;transform:translateY(-2px)}
 @media (hover:hover) and (pointer:fine){.moments-carousel .rw:hover .disc{transform:translate(-5px,-5px);box-shadow:11px 13px 0 color-mix(in srgb,var(--rust) 28%,transparent)}.moments-carousel .rw:hover .disc img{transform:scale(1.03)}}
-@media (max-width:767px){.moments-carousel{scroll-snap-type:x mandatory;scroll-padding-inline:max(var(--gutter),6vw);cursor:default}.moments-carousel .rw:nth-child(even){margin-bottom:0}}
+@media (max-width:767px){.moments-carousel{scroll-snap-type:x mandatory;scroll-padding-inline:max(var(--gutter),6vw);cursor:default;touch-action:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch}.moments-carousel .rw:nth-child(even){margin-bottom:0}}
 @media (min-width:768px){.moments-carousel{scroll-snap-type:x proximity;scroll-padding-inline:max(var(--gutter),4vw)}.moments-carousel .rw{width:clamp(13rem,26vw,17.5rem)}.moments-carousel .rw:nth-child(even){margin-bottom:1.35rem}}
 .moments-ui{display:flex;flex-direction:column;align-items:center;gap:var(--s2);margin-top:var(--s2)}
 .moments-dots{display:none;flex-wrap:wrap;justify-content:center;gap:.45rem;padding-inline:var(--gutter)}
@@ -543,7 +543,7 @@ html.shams-loading .shams-loader.leaving{opacity:0;visibility:hidden}
 <header class="wrap moments-intro">
 <h2 class="title">لحظات من «شمس»</h2>
 </header>
-<div class="carousel moments-carousel" id="momentsCar" tabindex="0" role="region" aria-label="معرض صور البرنامج"><div class="track" id="momentsTrack">
+<div class="carousel moments-carousel" id="momentsCar" tabindex="-1" role="region" aria-label="معرض صور البرنامج"><div class="track" id="momentsTrack">
 <figure class="rw"><div class="disc"><img alt="نبدأ بحكاية" class="op-group" decoding="async" height="525" loading="eager" fetchpriority="high" src="images/group-read.webp" width="680"/></div><figcaption>نبدأ بحكاية</figcaption></figure>
 <figure class="rw"><div class="disc"><img alt="الكتب التفاعلية" class="op-book" decoding="async" height="680" loading="lazy" src="images/book-slide.webp" width="680"/></div><figcaption>الكتب التفاعلية</figcaption></figure>
 <figure class="rw"><div class="disc"><img alt="بطاقات المشاعر" class="op-cards" decoding="async" height="680" loading="lazy" src="images/cards.webp" width="680"/></div><figcaption>بطاقات المشاعر</figcaption></figure>
@@ -648,10 +648,11 @@ html.shams-loading .shams-loader.leaving{opacity:0;visibility:hidden}
   function currentIndex(){var list=slides(),mid=car.scrollLeft+car.clientWidth/2,cur=0,bestDist=Infinity;list.forEach(function(slide,i){var center=slide.offsetLeft+slide.offsetWidth/2,dist=Math.abs(center-mid);if(dist<bestDist){bestDist=dist;cur=i}});return cur}
   function setNavBusy(busy){navBusy=busy;if(prevBtn)prevBtn.disabled=busy;if(nextBtn)nextBtn.disabled=busy;car.classList.toggle('is-nav-scrolling',busy)}
   function setActiveDot(index){dotBtns.forEach(function(btn,i){var on=i===index;btn.classList.toggle('is-active',on);btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1})}
-  function goToSlide(index,behavior){var list=slides();if(!list[index])return;var smooth=behavior!=='auto'&&!motion.matches;setNavBusy(true);setActiveDot(index);list[index].scrollIntoView({behavior:smooth?'smooth':'auto',block:'nearest',inline:'center'});function done(){setNavBusy(false);markProg()}if(smooth&&'onscrollend' in car){car.addEventListener('scrollend',done,{once:true});window.setTimeout(done,750)}else{requestAnimationFrame(function(){requestAnimationFrame(done)})}}
+  function centerSlideInCar(slide,smooth){var carRect=car.getBoundingClientRect();var slideRect=slide.getBoundingClientRect();var delta=(slideRect.left+slideRect.width/2)-(carRect.left+carRect.width/2);var behavior=smooth&&!motion.matches?'smooth':'auto';try{car.scrollBy({left:delta,behavior:behavior})}catch(err){car.scrollLeft+=delta}}
+  function goToSlide(index,behavior){var list=slides();if(!list[index])return;var smooth=behavior!=='auto';setNavBusy(true);setActiveDot(index);centerSlideInCar(list[index],smooth);function done(){setNavBusy(false);markProg()}if(smooth&&'onscrollend' in car){car.addEventListener('scrollend',done,{once:true});window.setTimeout(done,750)}else{requestAnimationFrame(function(){requestAnimationFrame(done)})}}
   function buildDots(){if(!dotsRoot)return;dotsRoot.innerHTML='';dotBtns=[];if(!isMobile())return;slides().forEach(function(slide,i){var cap=slide.querySelector('figcaption'),btn=document.createElement('button');btn.type='button';btn.role='tab';btn.setAttribute('aria-label',cap?cap.textContent:'صورة '+(i+1));btn.setAttribute('aria-selected',i===0?'true':'false');btn.tabIndex=i===0?0:-1;btn.addEventListener('click',function(){if(!navBusy)goToSlide(i)});dotsRoot.appendChild(btn);dotBtns.push(btn)});setActiveDot(0)}
   function setupSnapObserver(){if(snapIo){snapIo.disconnect();snapIo=null}if(!isMobile()||!('IntersectionObserver' in window))return;snapIo=new IntersectionObserver(function(entries){if(navBusy)return;var best=null;entries.forEach(function(e){if(e.isIntersecting&&(!best||e.intersectionRatio>best.ratio))best={el:e.target,ratio:e.intersectionRatio}});if(!best)return;var idx=slides().indexOf(best.el);if(idx>=0)setActiveDot(idx)},{root:car,threshold:[.45,.6,.75]});slides().forEach(function(slide){snapIo.observe(slide)})}
-  function applyLayoutMode(){tr.querySelectorAll('.rw[data-clone]').forEach(function(n){n.remove()});if(isMobile()){buildDots();setupSnapObserver();requestAnimationFrame(function(){goToSlide(0,'auto')})}else{if(dotsRoot)dotsRoot.innerHTML='';dotBtns=[];if(snapIo){snapIo.disconnect();snapIo=null}}markProg()}
+  function applyLayoutMode(){tr.querySelectorAll('.rw[data-clone]').forEach(function(n){n.remove()});if(isMobile()){buildDots();setupSnapObserver();car.scrollLeft=0;setActiveDot(0)}else{if(dotsRoot)dotsRoot.innerHTML='';dotBtns=[];if(snapIo){snapIo.disconnect();snapIo=null}}markProg()}
   function go(d){if(navBusy)return;var list=slides();if(!list.length)return;goToSlide((currentIndex()+d+list.length)%list.length)}
   car.scrollLeft=0;
   car.addEventListener('dragstart',function(e){e.preventDefault()});
@@ -710,7 +711,7 @@ html.shams-loading .shams-loader.leaving{opacity:0;visibility:hidden}
  schedule();
 })();
 </script>
-<script>(function(){var root=document.documentElement,el=document.getElementById('shams-loader');if(!root.classList.contains('shams-loading')){el.remove();return}function finish(){el.classList.add('leaving');setTimeout(function(){root.classList.remove('shams-loading');el.remove()},280)}requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(finish,500)})});addEventListener('pageshow',function(e){if(e.persisted){root.classList.remove('shams-loading');el.remove()}})})();</script>
+<script>(function(){var root=document.documentElement,el=document.getElementById('shams-loader');function topIfNoHash(){if(!location.hash)window.scrollTo(0,0)}if(!root.classList.contains('shams-loading')){el.remove();topIfNoHash();return}function finish(){el.classList.add('leaving');setTimeout(function(){root.classList.remove('shams-loading');el.remove();topIfNoHash()},280)}requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(finish,500)})});addEventListener('pageshow',function(e){if(e.persisted){root.classList.remove('shams-loading');if(el.parentNode)el.remove()}topIfNoHash()})})();</script>
 <script>
 (function(){
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
