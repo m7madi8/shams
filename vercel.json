@@ -1,9 +1,15 @@
 {
   "headers": [
     {
-      "source": "/heba.jpg",
+      "source": "/images/heba.jpg",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/og-cover.png",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, immutable" }
       ]
     }
   ]
